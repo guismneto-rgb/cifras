@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cifras da Cantata</title>
+<meta name="theme-color" content="#FBF8F3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cifras">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23C62828'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3EC%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Roboto+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calmo, prático, de estante de partitura; nada compete com a cifra
+   IDEA: a folha de cifra impressa na estante, com marcações a caneta vermelha
+   PICTURE: a própria cifra, grande, com acordes vermelhos sobre a letra preta
+   COLOUR and TYPE: papel creme, tinta preta, vermelho #C62828; Figtree + Roboto Mono
+   LAYOUT: uma coluna, botões grandes para o dedo, barra de controles fixa no topo */
+:root{color-scheme:light;--bg:#FBF8F3;--card:#fff;--ink:#141414;--soft:#5b574f;--line:#E2DCD0;--red:#C62828;--redbg:#FBE9E7;--redink:#7A1A1A;--fs:17px}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:820px;margin:0 auto;padding:20px max(4vw,14px) 60px}
+.eyebrow{font-size:14px;color:var(--soft);margin:8px 0 0}
+h1{font-size:clamp(32px,7vw,44px);line-height:1.05;margin:2px 0 22px;font-weight:700;text-wrap:balance}
+.list{display:grid;gap:12px}
+.song{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 16px;min-height:72px}
+.song:active{transform:scale(.99)}
+.num{flex:none;width:38px;height:38px;border-radius:50%;background:var(--redbg);color:var(--red);font-weight:700;display:grid;place-items:center}
+.song b{flex:1;font-size:19px;font-weight:500}
+.tom{flex:none;font-size:13px;color:var(--soft);background:#F1EDE5;border-radius:8px;padding:4px 9px;white-space:nowrap}
+.add{justify-content:center;border-style:dashed;color:var(--soft);font-size:17px;background:transparent}
+.empty{color:var(--soft);padding:12px 0}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(4vw,14px)}
+.bar-in{max-width:820px;margin:0 auto}
+.top{display:flex;align-items:center;gap:8px}
+.top h2{flex:1;margin:0;font-size:21px;line-height:1.2;font-weight:700}
+.ic{flex:none;min-width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:inline-grid;place-items:center;padding:0 10px;font-size:15px;white-space:nowrap}
+.ctrls{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.yt{background:var(--red);color:#fff;border-color:var(--red);text-decoration:none;font-weight:500}
+.lnk{text-decoration:none;color:var(--ink)}
+.grp{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.grp button{border:0;background:transparent;min-width:44px;height:44px;padding:0 10px}
+.grp span{display:grid;place-items:center;padding:0 8px;font-weight:600;font-size:15px;white-space:nowrap;border-inline:1px solid var(--line)}
+.on{background:var(--ink)!important;color:#fff!important;border-color:var(--ink)!important}
+.road{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.chip{font-size:13px;padding:3px 9px;border-radius:7px;background:#F1EDE5;color:#3d3a34;white-space:nowrap}
+.chip.up{background:var(--redbg);color:var(--redink);font-weight:500}
+.note{font-size:14px;color:var(--redink);background:var(--redbg);border-radius:10px;padding:10px 12px;margin:12px 0 0}
+.note:empty{display:none}
+.sheet{overflow-x:auto;padding:18px 0 40px;font-family:"Roboto Mono",ui-monospace,monospace;font-size:var(--fs);line-height:1.35}
+.sheet p{margin:0;white-space:pre}
+.ch{color:var(--red);font-weight:600}
+.ly{color:var(--ink);margin-bottom:.45em!important}
+.tab{color:var(--soft)}
+.bl{height:.9em}
+.sec{display:flex;align-items:baseline;gap:10px;margin:14px 0 6px!important;white-space:pre}
+.sec .lab{font-family:Figtree,sans-serif;font-size:14px;font-weight:500;color:var(--redink);background:var(--redbg);padding:2px 10px;border-radius:7px;white-space:nowrap}
+.sec.mod .lab{background:var(--red);color:#fff}
+.blank{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:22px;text-align:center;margin-top:20px;font-family:Figtree,sans-serif}
+.blank p{white-space:normal;margin:0 0 14px}
+.form{display:grid;gap:14px;margin-top:6px}
+.form label{display:grid;gap:5px;font-size:14px;color:var(--soft)}
+.form input,.form textarea{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:16px;width:100%}
+.form textarea{min-height:46vh;font-family:"Roboto Mono",monospace;font-size:14px;line-height:1.35;white-space:pre;overflow:auto}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.hint{font-size:13px;color:var(--soft);margin:-6px 0 0}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.pri{background:var(--red);color:#fff;border:0;border-radius:10px;min-height:48px;padding:0 20px;font-weight:500;font-size:16px}
+.sec-btn{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:48px;padding:0 18px}
+.del{margin-left:auto;background:transparent;border:1px solid #e7c3c0;color:var(--redink);border-radius:10px;min-height:48px;padding:0 16px}
+.err{color:var(--redink);font-size:14px;min-height:1em}
+.pair{break-inside:avoid}
+.sec{break-after:avoid}
+.cols .wrap.sw{max-width:none;padding-bottom:0}
+.cols .sheet{height:var(--sh,70vh);columns:2;column-gap:56px;column-rule:1px solid var(--line);column-fill:auto;overflow-x:auto;overflow-y:hidden;padding:14px 0;scroll-behavior:smooth}
+.cols body,.cols{overflow-y:hidden}
+.fab{position:fixed;top:10px;right:10px;z-index:9;min-width:48px;height:48px;border-radius:24px;border:1px solid var(--line);background:rgba(255,255,255,.92);font-size:15px;padding:0 14px}
+.pg{position:fixed;bottom:12px;right:12px;z-index:9;display:flex;gap:8px}
+.pg button{width:52px;height:52px;border-radius:26px;border:1px solid var(--line);background:rgba(255,255,255,.92);font-size:22px;line-height:1}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.top h2{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.song:active{transform:none}}
+</style>
+</head>
+<body>
+<div id="app"><div class="wrap"><p class="eyebrow">Cantata de Natal</p><h1>Cifras</h1><p class="empty">Carregando as cifras…</p></div></div>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {initializeFirestore,getFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+// ===== COLE AQUI A CONFIGURAÇÃO DO SEU PROJETO FIREBASE =====
+const firebaseConfig = {
+  apiKey: "AIzaSyA0HzikZRYtGsXN1ALIeCcsUw0cpd2W4Do",
+  authDomain: "cifras-cantata.firebaseapp.com",
+  projectId: "cifras-cantata",
+  storageBucket: "cifras-cantata.firebasestorage.app",
+  messagingSenderId: "621158150145",
+  appId: "1:621158150145:web:8415a03ef29b9f0e681000"
+};
+// =============================================================
+let fdb=null;
+{
+const NS=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const NF=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+const IX={C:0,'B#':0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,Fb:4,F:5,'E#':5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11,Cb:11};
+const CHORD=/^[A-G][#b]?(?:maj|min|dim|aug|sus|add|m|M|º|°|\+|-|\d|\(|\)|#|b|\/(?=\d))*(?:\/[A-G][#b]?)?$/;
+const SKIP=/^(\||\/|-|–|\.+|\(|\)|x\d+|\(x\d+\)|\d+x|\(\d+x\))$/i;
+const LS='cantata-cifras-local';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const app=document.getElementById('app');
+let songs=[],db=null,col=null,ready=false,shift={},editing=null,msg='',readOnly=false,wake=null,delArm=false;
+let fs=17,cols=false,mini=false;try{fs=+localStorage.getItem('cantata-fs')||17;cols=localStorage.getItem('cantata-cols')==='1';mini=localStorage.getItem('cantata-mini')==='1'}catch(e){}
+const keep=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+document.documentElement.style.setProperty('--fs',fs+'px');
+
+const isChord=t=>CHORD.test(t)||CHORD.test(t.replace(/^\(/,'').replace(/\)$/,''));
+function isChordLine(s){const ts=s.trim().split(/\s+/).filter(Boolean);if(!ts.length)return false;let n=0;for(const t of ts){if(isChord(t))n++;else if(!SKIP.test(t))return false}return n>0}
+function useFlat(key){const m=String(key||'').trim().match(/^([A-G][#b]?)(m?)/);if(!m)return false;const i=IX[m[1]];return m[2]?[2,7,0,5,10,3].includes(i):[1,3,5,8,10].includes(i)}
+function trRoot(r,n,flat){const i=IX[r];if(i===undefined)return r;return(flat?NF:NS)[((i+n)%12+12)%12]}
+function trChord(c,n,flat){return c.replace(/(^|\(|\/)([A-G][#b]?)/g,(m,p,r)=>p+trRoot(r,n,flat))}
+function trKey(k,n){if(!k)return'';const m=String(k).trim().match(/^([A-G][#b]?)(.*)$/);if(!m)return k;const flat0=useFlat(trRoot(m[1],n,true)+(m[2].startsWith('m')?'m':''));return trRoot(m[1],n,flat0)+m[2]}
+function trLine(s,n,flat){if(!n)return s;let out='',re=/\S+/g,m;while((m=re.exec(s))){const p=m.index;if(out.length<p)out+=' '.repeat(p-out.length);else if(out&&out[out.length-1]!==' ')out+=' ';out+=isChord(m[0])?trChord(m[0],n,flat):m[0]}return out}
+
+function parse(text){
+  let pos=0;
+  return String(text||'').replace(/\r/g,'').split('\n').map(raw=>{
+    const line=raw.replace(/\t/g,'    ').replace(/[  -​  　]/g,' ').replace(/\s+$/,'');
+    if(!line.trim()){pos=0;return{t:'bl',text:line}}
+    let m=line.match(/^\s*\[([^\]]+)\]\s*(.*)$/)||line.match(/^\s*((?:intro|introdução|solo|final|ponte|interlúdio|refrão|riff)[^:]{0,20}):\s*(.*)$/i);
+    if(m){pos=0;const rest=m[2]||'';return{t:'sec',label:m[1].trim(),rest,pre:line.slice(0,line.length-rest.length),chords:!!rest.trim()}}
+    if(/^\s*[EBGDAe]\s*\|/.test(line))return{t:'tab',text:line};
+    const t=pos%2===0?'ch':'ly';pos++;
+    return{t,text:line};
+  });
+}
+const isMod=s=>/sobe|tom|modula|\bpara\s+[A-G]/i.test(s);
+const road=s=>String(s||'').split(/[,;·]|\s+→\s+/).map(x=>x.trim()).filter(Boolean);
+const safeUrl=u=>/^https:\/\//i.test(String(u||'').trim())?String(u).trim():'';
+
+function renderSheet(song,n){
+  const flat=useFlat(trKey(song.key,n))||(!song.key&&/[A-G]b/.test(song.cifra||''));
+  const L=parse(song.cifra);let h='';
+  for(let i=0;i<L.length;i++){const l=L[i];
+    if(l.t==='bl')h+='<div class="bl"></div>';
+    else if(l.t==='sec'){const r=l.chords?trLine(l.rest,n,flat):l.rest;h+=`<p class="sec${isMod(l.label)?' mod':''}"><span class="lab">${esc(l.label)}</span>${r?`<span class="ch">${esc(r)}</span>`:''}</p>`}
+    else if(l.t==='tab')h+=`<p class="tab">${esc(l.text)}</p>`;
+    else if(l.t==='ch'){const nx=L[i+1];h+=`<div class="pair"><p class="ch">${esc(trLine(l.text,n,flat))}</p>${nx&&nx.t==='ly'?`<p class="ly">${esc(nx.text)}</p>`:''}</div>`;if(nx&&nx.t==='ly')i++}
+    else h+=`<p class="ly">${esc(l.text)}</p>`;
+  }
+  return h;
+}
+
+function home(){
+  const list=songs.map((s,i)=>`<button class="song" data-open="${esc(s.id)}"><span class="num">${i+1}</span><b>${esc(s.title||'Sem título')}</b>${s.key?`<span class="tom">${esc(s.key)}${s.keyAfter?' → '+esc(s.keyAfter):''}</span>`:''}</button>`).join('');
+  app.innerHTML=`<div class="wrap"><p class="eyebrow">Cantata de Natal</p><h1>Cifras</h1>
+  <div class="list">${ready&&!songs.length?'<p class="empty">Nenhuma cifra ainda. Comece pela primeira música.</p>':''}${list}
+  ${readOnly?'':'<button class="song add" data-new><span aria-hidden="true">+</span> Nova cifra</button>'}</div>
+  <p class="note">${esc(msg)}</p></div>`;
+}
+
+function view(song){
+  const n=shift[song.id]||0,yt=safeUrl(song.youtube),cc=safeUrl(song.cifraUrl);
+  const k=trKey(song.key,n),ka=trKey(song.keyAfter,n);
+  const steps=road(song.structure);
+  const has=(song.cifra||'').trim();
+  document.documentElement.classList.toggle('cols',cols&&!!has);
+  app.innerHTML=(mini?`<button class="fab" data-mini aria-label="Mostrar menu">☰ Menu</button>`:`<div class="bar"><div class="bar-in">
+    <div class="top"><button class="ic" data-home aria-label="Voltar para a lista">←</button><h2>${esc(song.title)}</h2><button class="ic" data-mini aria-label="Ocultar menu">▲ Ocultar</button>${readOnly?'':'<button class="ic" data-edit>Editar</button>'}</div>
+    <div class="ctrls">
+      ${yt?`<a class="ic yt" href="${esc(yt)}" target="_blank" rel="noopener">▶ YouTube</a>`:''}
+      ${cc?`<a class="ic lnk" href="${esc(cc)}" target="_blank" rel="noopener">Cifra Club</a>`:''}
+      <span class="grp" role="group" aria-label="Tom"><button data-tr="-1" aria-label="Descer meio tom">−½</button><span>${k?'Tom '+esc(k):(n?(n>0?'+':'')+n/2+' tom':'Tom')}${n?` <small style="font-weight:400;color:var(--soft)">&nbsp;(${n>0?'+':''}${n})</small>`:''}</span><button data-tr="1" aria-label="Subir meio tom">+½</button></span>
+      ${n?'<button class="ic" data-tr0>Original</button>':''}
+      <span class="grp" role="group" aria-label="Tamanho da letra"><button data-fs="-1" aria-label="Diminuir letra">A−</button><button data-fs="1" aria-label="Aumentar letra">A+</button></span>
+      <button class="ic${cols?' on':''}" data-cols aria-pressed="${cols}">2 colunas</button>
+      <button class="ic${wake?' on':''}" data-wake>${wake?'Tela ligada':'Manter tela ligada'}</button>
+      ${n&&!readOnly&&has?`<button class="ic" data-bake>Salvar neste tom</button>`:''}
+    </div>
+    ${steps.length?`<div class="road">${steps.map(s=>`<span class="chip${isMod(s)?' up':''}">${esc(s)}</span>`).join('')}</div>`:''}
+    <p class="note">${esc(msg)}</p>
+  </div></div>`)+`
+  <div class="wrap sw" style="padding-top:${mini?'8px':'0'}"><div class="sheet" id="sheet">${has?renderSheet(song,n):
+    `<div class="blank"><p>Esta música ainda não tem cifra. Abra o Cifra Club, copie a cifra no tom ${esc(song.key||'desejado')} e cole aqui.</p>${readOnly?'':'<button class="pri" data-edit>Colar cifra</button>'}</div>`}</div></div>
+  ${cols&&has?'<div class="pg"><button data-pg="-1" aria-label="Colunas anteriores">‹</button><button data-pg="1" aria-label="Próximas colunas">›</button></div>':''}`;
+  fit();
+}
+function fit(){
+  const sh=document.getElementById('sheet');
+  if(!sh||!document.documentElement.classList.contains('cols'))return;
+  scrollTo(0,0);sh.style.height=Math.max(220,innerHeight-sh.getBoundingClientRect().top-8)+'px';
+}
+function page(d){
+  const sh=document.getElementById('sheet');if(!sh)return;
+  if(document.documentElement.classList.contains('cols')){const g=parseFloat(getComputedStyle(sh).columnGap)||0;sh.scrollBy({left:d*(sh.clientWidth+g),behavior:'smooth'})}
+  else scrollBy({top:d*innerHeight*0.8,behavior:'smooth'});
+}
+addEventListener('resize',fit);
+addEventListener('orientationchange',()=>setTimeout(fit,300));
+addEventListener('keydown',e=>{
+  if(editing||!current()||/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();page(1)}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();page(-1)}
+});
+
+function editor(song){
+  const s=song||{};
+  document.documentElement.classList.remove('cols');
+  app.innerHTML=`<div class="wrap"><div class="top"><button class="ic" data-cancel aria-label="Cancelar">←</button><h2>${song?'Editar cifra':'Nova cifra'}</h2></div>
+  <form class="form" id="f" novalidate>
+    <label>Nome da música<input name="title" value="${esc(s.title)}" placeholder="Noite feliz" required></label>
+    <div class="two"><label>Tom<input name="key" value="${esc(s.key)}" placeholder="C"></label><label>Sobe para (opcional)<input name="keyAfter" value="${esc(s.keyAfter)}" placeholder="D"></label></div>
+    <label>Roteiro, separado por vírgulas<input name="structure" value="${esc(s.structure)}" placeholder="Intro, A, Refrão, Sobe para D, B"></label>
+    <div class="two"><label>Link do YouTube<input name="youtube" type="url" inputmode="url" value="${esc(s.youtube)}" placeholder="https://www.youtube.com/watch?v=…"></label><label>Link da cifra<input name="cifraUrl" type="url" inputmode="url" value="${esc(s.cifraUrl)}" placeholder="https://www.cifraclub.com.br/…"></label></div>
+    <label>Cifra<textarea name="cifra" spellcheck="false" placeholder="[Intro] C  G  Am  F&#10;&#10;[Primeira Parte]&#10;C          G&#10;Linha da letra&#10;&#10;[Sobe para D]&#10;D          A&#10;Trecho no tom novo">${esc(s.cifra)}</textarea></label>
+    <p class="hint">Em cada verso, a primeira linha é de acordes (vermelho) e a segunda é a letra (preto). Separe os versos com uma linha em branco e as partes com colchetes, como [Refrão]. Uma linha como [Sobe para D] aparece destacada.</p>
+    <p class="err" id="err"></p>
+    <div class="act"><button class="pri" type="submit">Salvar</button><button class="sec-btn" type="button" data-cancel>Cancelar</button>${song?'<button class="del" type="button" data-del>Excluir música</button>':''}</div>
+  </form></div>`;
+  const f=document.getElementById('f');
+  f.title.addEventListener('input',()=>{document.getElementById('err').textContent=''});
+  f.addEventListener('submit',async e=>{
+    e.preventDefault();const err=document.getElementById('err');
+    const d={};for(const k of['title','key','keyAfter','structure','youtube','cifraUrl','cifra'])d[k]=f[k].value.trim?(k==='cifra'?f[k].value.replace(/\s+$/,''):f[k].value.trim()):'';
+    if(!d.title){err.textContent='Dê um nome para a música.';f.title.focus();return}
+    for(const k of['youtube','cifraUrl'])if(d[k]&&!safeUrl(d[k])){err.textContent='Os links precisam começar com https://';f[k].focus();return}
+    const id=song?song.id:slug(d.title);
+    d.order=song?(song.order??0):Math.max(0,...songs.map(x=>+x.order||0))+1;
+    const ok=await save(id,d);
+    if(ok){editing=null;go(id)}else err.textContent=msg||'Não foi possível salvar.';
+  });
+}
+
+function slug(t){const b=t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'musica';return b+'-'+Math.random().toString(36).slice(2,6)}
+
+async function save(id,d){
+  if(!fdb){msg='A aplicação ainda não está ligada ao Firebase.';return false}
+  const clean={title:String(d.title||''),key:String(d.key||''),keyAfter:String(d.keyAfter||''),structure:String(d.structure||''),youtube:String(d.youtube||''),cifraUrl:String(d.cifraUrl||''),cifra:String(d.cifra||'').replace(/[​﻿]/g,''),order:+d.order||0};
+  const i=songs.findIndex(s=>s.id===id);if(i>=0)songs[i]={...clean,id};else songs.push({...clean,id});sortSongs();
+  try{await Promise.race([setDoc(doc(fdb,'songs',id),clean),new Promise(r=>setTimeout(r,2500))]);msg='';return true}
+  catch(e){msg=e&&e.code==='permission-denied'?'O Firebase recusou a gravação. Confira as regras do banco.':'Não foi possível salvar agora. Tente de novo.';return false}
+}
+async function remove(id){
+  try{songs=songs.filter(s=>s.id!==id);await Promise.race([deleteDoc(doc(fdb,'songs',id)),new Promise(r=>setTimeout(r,2500))]);msg='';go('')}catch(e){msg='Não foi possível excluir agora.';route()}
+}
+function sortSongs(){songs.sort((a,b)=>(+a.order||0)-(+b.order||0)||String(a.title).localeCompare(String(b.title)))}
+
+function go(id){editing=null;delArm=false;if((location.hash.slice(1)||'')===id)route();else location.hash=id?'#'+id:'';if(!id)history.replaceState(null,'',location.pathname+location.search)}
+function current(){const h=decodeURIComponent(location.hash.slice(1));return songs.find(s=>s.id===h)}
+function route(){
+  if(editing)return; const s=current();
+  if(!s)document.documentElement.classList.remove('cols');
+  if(s)view(s);else home();
+}
+window.addEventListener('hashchange',()=>{editing=null;route();scrollTo(0,0)});
+
+app.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const s=current();
+  if(b.dataset.open!==undefined){go(b.dataset.open);scrollTo(0,0)}
+  else if(b.hasAttribute('data-home'))go('');
+  else if(b.hasAttribute('data-new')){editing='new';editor(null);scrollTo(0,0)}
+  else if(b.hasAttribute('data-edit')&&s){editing=s.id;editor(s);scrollTo(0,0)}
+  else if(b.hasAttribute('data-cancel')){editing=null;delArm=false;route()}
+  else if(b.hasAttribute('data-del')&&s){if(!delArm){delArm=true;b.textContent='Toque de novo para excluir';return}editing=null;await remove(s.id)}
+  else if(b.dataset.tr&&s){shift[s.id]=(shift[s.id]||0)+(+b.dataset.tr);if(Math.abs(shift[s.id])>=12)shift[s.id]=0;view(s)}
+  else if(b.hasAttribute('data-tr0')&&s){shift[s.id]=0;view(s)}
+  else if(b.dataset.fs){fs=Math.max(12,Math.min(30,fs+(+b.dataset.fs)*2));document.documentElement.style.setProperty('--fs',fs+'px');try{localStorage.setItem('cantata-fs',fs)}catch(e){}}
+  else if(b.hasAttribute('data-cols')&&s){cols=!cols;keep('cantata-cols',cols?'1':'0');view(s)}
+  else if(b.hasAttribute('data-mini')&&s){mini=!mini;keep('cantata-mini',mini?'1':'0');view(s)}
+  else if(b.dataset.pg)page(+b.dataset.pg);
+  else if(b.hasAttribute('data-wake')&&s){
+    try{if(wake){await wake.release();wake=null}else{wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null;const c=current();if(c&&!editing)view(c)})}msg=''}catch(err){wake=null;msg='Este aparelho não deixou manter a tela ligada por aqui.'}
+    view(s);
+  }
+  else if(b.hasAttribute('data-bake')&&s){
+    const n=shift[s.id]||0,flat=useFlat(trKey(s.key,n));
+    const text=parse(s.cifra).map(l=>{if(l.t==='sec')return l.pre+(l.chords?trLine(l.rest,n,flat):'');if(l.t==='ch')return trLine(l.text,n,flat);return l.text}).join('\n');
+    const d={...s,cifra:text,key:trKey(s.key,n),keyAfter:trKey(s.keyAfter,n)};delete d.id;
+    if(await save(s.id,d)){shift[s.id]=0}route();
+  }
+});
+
+const SEED=[
+  {id:'chegou-o-natal',title:'Chegou o Natal',key:'C',keyAfter:'D',structure:'Intro, A, Refrão, A, Refrão, Sobe para D, B, A',youtube:'https://www.youtube.com/watch?v=SKXMdTHTFrY',cifraUrl:'https://www.cifraclub.com.br/turma-do-printy/chegou-o-natal/',cifra:'',order:1},
+  {id:'aleluia',title:'Aleluia',key:'Bb',keyAfter:'C',structure:'Intro, A, Intro, A, Refrão, Sobe para C, A, Refrão, Refrão, Intro',youtube:'https://www.youtube.com/watch?v=kpaiStCVZcc',cifraUrl:'https://www.cifraclub.com.br/rachel-novaes/aleluia/',cifra:'',order:2},
+  {id:'emanuel',title:'Emanuel',key:'E',keyAfter:'',structure:'Intro, A, Ponte, Refrão, B, Ponte, Refrão, Intro',youtube:'https://www.youtube.com/watch?v=JIxRIEP_eW4',cifraUrl:'https://www.cifraclub.com.br/purples/emanuel-acustico/',cifra:'',order:3}
+];
+function init(){
+  if(!firebaseConfig.apiKey||String(firebaseConfig.apiKey).includes('COLE')){ready=true;msg='Falta colar a configuração do Firebase no arquivo index.html.';route();return}
+  try{
+    const fbApp=initializeApp(firebaseConfig);
+    try{fdb=initializeFirestore(fbApp,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){fdb=getFirestore(fbApp)}
+  }catch(e){ready=true;msg='Não foi possível ligar ao Firebase. Confira a configuração colada no arquivo.';route();return}
+  let seeded=false;
+  const timer=setTimeout(()=>{msg='As cifras ainda não carregaram. Confira a internet; elas aparecem assim que a conexão voltar.';if(!editing)route()},10000);
+  onSnapshot(collection(fdb,'songs'),{includeMetadataChanges:true},snap=>{
+    if(!snap.metadata.fromCache){clearTimeout(timer);if(msg.startsWith('As cifras ainda'))msg=''}
+    if(snap.empty&&!snap.metadata.fromCache&&!seeded){seeded=true;SEED.forEach(s=>{const{id,...d}=s;setDoc(doc(fdb,'songs',id),d).catch(()=>{})});}
+    ready=true;songs=snap.docs.map(d=>({...d.data(),id:d.id}));sortSongs();if(!editing)route();
+  },err=>{clearTimeout(timer);ready=true;msg=err&&err.code==='permission-denied'?'O Firebase recusou a leitura. Confira as regras do banco.':'A conexão com as cifras caiu. Recarregue a página.';if(!editing)route()});
+}
+init();
+}
+</script>
+</body>
+</html>
